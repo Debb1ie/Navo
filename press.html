@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAVA PRESS — The Art of Printing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Montserrat:wght@200;300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FAF8F4;
+    --charcoal: #1A1714;
+    --ink: #2C2520;
+    --gold: #B8965A;
+    --gold-light: #D4AF7A;
+    --gold-pale: #EDE0C4;
+    --stone: #8A8070;
+    --stone-light: #BFB8A8;
+    --forest: #3D5A47;
+    --rust: #8B4A2B;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --display: 'Playfair Display', Georgia, serif;
+    --sans: 'Montserrat', Helvetica, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--charcoal);
+    color: var(--cream);
+    font-family: var(--sans);
+    font-weight: 300;
+    overflow: hidden;
+    cursor: none;
+  }
+
+  /* ── Custom Cursor ── */
+  .cursor {
+    position: fixed; top: 0; left: 0;
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease, opacity 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    position: fixed; top: 0; left: 0;
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.25s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s;
+    transform: translate(-50%, -50%);
+    opacity: 0.6;
+  }
+  .cursor-ring.expanded { width: 60px; height: 60px; opacity: 0.3; }
+
+  /* ── Loading Screen ── */
+  #loader {
+    position: fixed; inset: 0;
+    background: var(--charcoal);
+    z-index: 9000;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 32px;
+    transition: opacity 0.8s ease, visibility 0.8s;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+  .loader-brand {
+    font-family: var(--serif);
+    font-size: clamp(24px, 4vw, 48px);
+    font-weight: 300;
+    letter-spacing: 0.35em;
+    color: var(--cream);
+  }
+  .loader-sub {
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .loader-bar-track {
+    width: 200px; height: 1px;
+    background: rgba(255,255,255,0.1);
+    position: relative;
+  }
+  .loader-bar {
+    position: absolute; left: 0; top: 0;
+    height: 100%; width: 0;
+    background: var(--gold);
+    transition: width 2s ease;
+  }
+  .loader-pct {
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: var(--stone-light);
+  }
+
+  /* ── Horizontal Scroll Container ── */
+  #scroll-wrapper {
+    position: fixed; inset: 0;
+    display: flex;
+    align-items: stretch;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  #scroll-wrapper.visible { opacity: 1; }
+
+  #horizontal-track {
+    display: flex;
+    height: 100vh;
+    width: max-content;
+    will-change: transform;
+    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* ── Sticky Nav ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 28px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    mix-blend-mode: normal;
+  }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    color: var(--cream);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .nav-logo span {
+    display: block;
+    font-size: 8px;
+    font-family: var(--sans);
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    margin-top: 2px;
+  }
+  .nav-links {
+    display: flex; gap: 40px; list-style: none;
+  }
+  .nav-links a {
+    font-family: var(--sans);
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--stone-light);
+    text-decoration: none;
+    transition: color 0.3s;
+    cursor: none;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-right {
+    display: flex; align-items: center; gap: 24px;
+  }
+  .nav-lang {
+    font-family: var(--sans);
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--stone);
+    text-transform: uppercase;
+  }
+
+  /* ── Scroll Progress ── */
+  .scroll-progress {
+    position: fixed; bottom: 32px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .scroll-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--stone);
+    transition: background 0.3s, transform 0.3s;
+    cursor: none;
+  }
+  .scroll-dot.active { background: var(--gold); transform: scale(1.5); }
+
+  .scroll-hint {
+    position: fixed; bottom: 48px; right: 48px;
+    z-index: 100;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0.6;
+    animation: pulse-hint 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse-hint {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.7; }
+  }
+  .scroll-hint span {
+    font-family: var(--sans);
+    font-size: 8px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--stone-light);
+  }
+  .scroll-hint-arrow {
+    width: 40px; height: 1px;
+    background: var(--gold);
+    position: relative;
+  }
+  .scroll-hint-arrow::after {
+    content: '';
+    position: absolute; right: 0; top: 50%;
+    transform: translateY(-50%);
+    border: 4px solid transparent;
+    border-left: 6px solid var(--gold);
+  }
+
+  /* ── Section Panels ── */
+  .panel {
+    height: 100vh;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+  }
+
+  /* ── HERO PANEL ── */
+  #hero { width: 100vw; }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(135deg, rgba(26,23,20,0.7) 0%, rgba(26,23,20,0.2) 50%, rgba(26,23,20,0.8) 100%),
+      url('https://images.prismic.io/nava/ZfBnO0mNsf2sHhjO_champagne-magnus-opus.jpg?auto=format,compress') center/cover no-repeat;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, transparent 30%, rgba(26,23,20,0.6) 100%);
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 10vw;
+    display: flex; flex-direction: column; justify-content: center;
+    height: 100%;
+    max-width: 700px;
+  }
+  .hero-eyebrow {
+    font-family: var(--sans);
+    font-size: 9px;
+    letter-spacing: 0.6em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.5s forwards;
+  }
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(52px, 7vw, 96px);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: var(--cream);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 1.7s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+  .hero-subtitle {
+    font-family: var(--sans);
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--stone-light);
+    line-height: 2;
+    max-width: 320px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.9s forwards;
+  }
+  .hero-line {
+    width: 1px; height: 80px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    margin: 40px 0;
+    opacity: 0;
+    animation: fadeIn 0.8s ease 2.1s forwards;
+  }
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 16px;
+    font-family: var(--sans);
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    cursor: none;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 2.2s forwards;
+    transition: gap 0.3s;
+  }
+  .hero-cta:hover { gap: 24px; }
+  .hero-cta::after {
+    content: '';
+    display: block;
+    width: 32px; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .hero-cta:hover::after { width: 48px; }
+
+  /* Big floating number */
+  .hero-num {
+    position: absolute; right: 8vw; bottom: 12vh;
+    font-family: var(--serif);
+    font-size: clamp(140px, 20vw, 260px);
+    font-weight: 300;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(184,150,90,0.15);
+    letter-spacing: -0.05em;
+    user-select: none;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ── PORTFOLIO STRIP ── */
+  #portfolio-strip { width: 80vw; background: var(--ink); }
+  .strip-inner {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    height: 100%;
+  }
+  .strip-item {
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+  }
+  .strip-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.16,1,0.3,1), filter 0.5s;
+    filter: saturate(0.7) brightness(0.85);
+  }
+  .strip-item:hover img { transform: scale(1.06); filter: saturate(1) brightness(0.95); }
+  .strip-item-info {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 24px;
+    background: linear-gradient(transparent, rgba(26,23,20,0.85));
+    transform: translateY(8px);
+    transition: transform 0.4s;
+  }
+  .strip-item:hover .strip-item-info { transform: translateY(0); }
+  .strip-item-brand {
+    font-family: var(--sans);
+    font-size: 8px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .strip-item-title {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--cream);
+  }
+  .strip-item-tags {
+    margin-top: 8px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .strip-item:hover .strip-item-tags { opacity: 1; }
+  .tag {
+    font-family: var(--sans);
+    font-size: 7px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--stone-light);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 3px 8px;
+    border-radius: 0;
+  }
+
+  /* ── SUSTAINABILITY PANEL ── */
+  #sustainability {
+    width: 110vw;
+    background: var(--warm-white);
+    color: var(--charcoal);
+    align-items: stretch;
+  }
+  .sustain-left {
+    width: 45%;
+    padding: 0 60px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-right: 1px solid rgba(0,0,0,0.08);
+    position: relative;
+  }
+  .sustain-left::before {
+    content: '';
+    position: absolute; top: 60px; left: 60px;
+    width: 40px; height: 1px;
+    background: var(--forest);
+  }
+  .section-tag {
+    font-family: var(--sans);
+    font-size: 8px;
+    letter-spacing: 0.6em;
+    text-transform: uppercase;
+    color: var(--forest);
+    margin-bottom: 24px;
+    padding-top: 80px;
+  }
+  .section-title-lg {
+    font-family: var(--display);
+    font-size: clamp(36px, 4.5vw, 68px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 28px;
+  }
+  .section-title-lg em {
+    font-style: italic;
+    color: var(--forest);
+  }
+  .section-body {
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 2;
+    color: var(--stone);
+    max-width: 380px;
+    letter-spacing: 0.03em;
+    margin-bottom: 40px;
+  }
+  .section-link {
+    display: inline-flex; align-items: center; gap: 14px;
+    font-family: var(--sans);
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--forest);
+    text-decoration: none;
+    cursor: none;
+    transition: gap 0.3s;
+  }
+  .section-link::after {
+    content: '';
+    display: block;
+    width: 28px; height: 1px;
+    background: var(--forest);
+    transition: width 0.3s;
+  }
+  .section-link:hover { gap: 22px; }
+  .section-link:hover::after { width: 44px; }
+
+  .sustain-right {
+    flex: 1;
+    padding: 80px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 2px;
+    background: rgba(0,0,0,0.04);
+  }
+  .sustain-card {
+    background: var(--warm-white);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .sustain-card-img {
+    height: 55%;
+    overflow: hidden;
+    position: relative;
+  }
+  .sustain-card-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: saturate(0.6);
+    transition: transform 0.7s ease, filter 0.5s;
+  }
+  .sustain-card:hover .sustain-card-img img {
+    transform: scale(1.05);
+    filter: saturate(0.9);
+  }
+  .sustain-card-content {
+    padding: 20px 24px;
+    flex: 1;
+  }
+  .sustain-card-icon {
+    font-size: 18px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .sustain-card-label {
+    font-family: var(--sans);
+    font-size: 8px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--forest);
+    margin-bottom: 8px;
+  }
+  .sustain-card-name {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .sustain-card-desc {
+    font-family: var(--sans);
+    font-size: 10px;
+    line-height: 1.8;
+    color: var(--stone);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── CRAFTSMANSHIP PANEL ── */
+  #craftsmanship {
+    width: 130vw;
+    background: var(--charcoal);
+    align-items: stretch;
+  }
+  .craft-intro {
+    width: 35%;
+    padding: 0 60px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+  }
+  .craft-intro .section-tag { color: var(--gold); }
+  .craft-intro .section-title-lg { color: var(--cream); }
+  .craft-intro .section-title-lg em { color: var(--gold-light); }
+  .craft-intro .section-body { color: var(--stone-light); }
+  .craft-intro .section-link { color: var(--gold); }
+  .craft-intro .section-link::after { background: var(--gold); }
+
+  .craft-gallery {
+    flex: 1;
+    display: flex;
+    gap: 3px;
+    padding: 60px 0;
+  }
+  .craft-img-wrap {
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    flex-shrink: 0;
+  }
+  .craft-img-wrap:nth-child(1) { width: 30%; }
+  .craft-img-wrap:nth-child(2) { width: 22%; }
+  .craft-img-wrap:nth-child(3) { width: 26%; }
+  .craft-img-wrap:nth-child(4) { width: 20%; }
+
+  .craft-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: saturate(0.5) brightness(0.7);
+    transition: filter 0.6s ease, transform 0.7s ease;
+  }
+  .craft-img-wrap:hover img {
+    filter: saturate(0.9) brightness(0.9);
+    transform: scale(1.04);
+  }
+  .craft-img-label {
+    position: absolute; bottom: 20px; left: 20px;
+    font-family: var(--serif);
+    font-size: 14px;
+    font-style: italic;
+    color: rgba(245,240,232,0.7);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .craft-img-wrap:hover .craft-img-label { opacity: 1; }
+
+  /* Large decorative text */
+  .craft-deco {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--serif);
+    font-size: clamp(80px, 12vw, 180px);
+    font-weight: 300;
+    font-style: italic;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(184,150,90,0.08);
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+    letter-spacing: -0.03em;
+    z-index: 0;
+  }
+
+  /* ── HISTORY PANEL ── */
+  #history {
+    width: 100vw;
+    background: var(--ink);
+    position: relative;
+    align-items: stretch;
+  }
+  .history-bg {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(to right, rgba(28,22,18,0.97) 0%, rgba(28,22,18,0.75) 60%, transparent 100%),
+      url('https://images.prismic.io/nava/ZfBmbEmNsf2sHhi5_cabana.jpg?auto=format,compress') right center/cover no-repeat;
+    opacity: 0.4;
+  }
+  .history-content {
+    position: relative; z-index: 2;
+    width: 55%;
+    padding: 0 80px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .history-content .section-tag { color: var(--gold); }
+  .history-year {
+    font-family: var(--serif);
+    font-size: clamp(100px, 15vw, 200px);
+    font-weight: 300;
+    line-height: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(184,150,90,0.25);
+    letter-spacing: -0.04em;
+    margin-bottom: 8px;
+  }
+  .history-headline {
+    font-family: var(--display);
+    font-size: clamp(28px, 3.5vw, 52px);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.25;
+    margin-bottom: 28px;
+    max-width: 500px;
+  }
+  .history-body {
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 2;
+    color: var(--stone-light);
+    max-width: 420px;
+    letter-spacing: 0.03em;
+    margin-bottom: 48px;
+  }
+
+  /* Timeline */
+  .timeline {
+    display: flex; flex-direction: column; gap: 0;
+    max-width: 380px;
+    margin-bottom: 40px;
+  }
+  .timeline-item {
+    display: flex; gap: 20px;
+    padding: 16px 0;
+    border-top: 1px solid rgba(184,150,90,0.15);
+    position: relative;
+  }
+  .timeline-item:last-child { border-bottom: 1px solid rgba(184,150,90,0.15); }
+  .timeline-date {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--gold);
+    min-width: 70px;
+    line-height: 1;
+  }
+  .timeline-text {
+    font-family: var(--sans);
+    font-size: 10px;
+    line-height: 1.8;
+    color: var(--stone-light);
+    letter-spacing: 0.03em;
+    padding-top: 4px;
+  }
+
+  /* History right col */
+  .history-img-col {
+    position: relative; z-index: 2;
+    flex: 1;
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 60px 60px 60px 0;
+  }
+  .history-img-col img {
+    flex: 1;
+    width: 100%;
+    object-fit: cover;
+    filter: saturate(0.5) brightness(0.7);
+    transition: filter 0.5s;
+  }
+  .history-img-col img:hover { filter: saturate(0.8) brightness(0.85); }
+
+  /* ── CONTACT PANEL ── */
+  #contact {
+    width: 100vw;
+    background: var(--warm-white);
+    color: var(--charcoal);
+    align-items: stretch;
+  }
+  .contact-inner {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100%;
+  }
+  .contact-left {
+    padding: 80px 60px 80px 80px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-right: 1px solid rgba(0,0,0,0.08);
+  }
+  .contact-left .section-tag { color: var(--gold); }
+  .contact-left .section-title-lg { color: var(--ink); }
+  .contact-left .section-title-lg em { color: var(--gold); }
+
+  .form-group {
+    margin-bottom: 24px;
+  }
+  .form-group label {
+    display: block;
+    font-family: var(--sans);
+    font-size: 8px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 8px;
+  }
+  .form-group input, .form-group textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(0,0,0,0.15);
+    padding: 10px 0;
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.3s;
+    cursor: none;
+  }
+  .form-group input:focus, .form-group textarea:focus {
+    border-color: var(--gold);
+  }
+  .form-group textarea { resize: none; height: 60px; }
+  ::placeholder { color: var(--stone-light); font-style: italic; }
+
+  .form-check {
+    display: flex; align-items: flex-start; gap: 12px;
+    margin-bottom: 36px;
+  }
+  .form-check input[type="checkbox"] {
+    appearance: none; -webkit-appearance: none;
+    width: 14px; height: 14px; min-width: 14px;
+    border: 1px solid var(--stone-light);
+    background: transparent;
+    cursor: none;
+    transition: border-color 0.3s, background 0.3s;
+    position: relative; top: 2px;
+  }
+  .form-check input[type="checkbox"]:checked {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+  .form-check label {
+    font-family: var(--sans);
+    font-size: 9px;
+    line-height: 1.8;
+    color: var(--stone);
+    letter-spacing: 0.03em;
+    cursor: none;
+  }
+  .form-check label a { color: var(--gold); text-decoration: none; }
+
+  .btn-submit {
+    display: inline-flex; align-items: center; gap: 16px;
+    background: var(--charcoal);
+    color: var(--cream);
+    border: none;
+    padding: 16px 40px;
+    font-family: var(--sans);
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.3s, gap 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-submit::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 0;
+    background: var(--gold);
+    transition: width 0.4s ease;
+    z-index: 0;
+  }
+  .btn-submit:hover::before { width: 100%; }
+  .btn-submit span { position: relative; z-index: 1; }
+  .btn-submit:hover { gap: 24px; }
+
+  .contact-right {
+    padding: 80px 80px 80px 60px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .offices-title {
+    font-family: var(--sans);
+    font-size: 8px;
+    letter-spacing: 0.6em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 40px;
+  }
+  .offices-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 32px 24px;
+  }
+  .office-item { }
+  .office-city {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+  }
+  .office-info {
+    font-family: var(--sans);
+    font-size: 9px;
+    line-height: 2;
+    color: var(--stone);
+    letter-spacing: 0.03em;
+  }
+  .office-info a {
+    color: var(--stone);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .office-info a:hover { color: var(--gold); }
+
+  .contact-brand-footer {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-brand {
+    font-family: var(--serif);
+    font-size: 14px;
+    letter-spacing: 0.3em;
+    color: var(--stone);
+    text-transform: uppercase;
+  }
+  .footer-tagline {
+    font-family: var(--sans);
+    font-size: 8px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.in-view {
+    opacity: 1;
+    transform: none;
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* Vertical section label */
+  .section-vertical-label {
+    position: absolute;
+    right: 32px; top: 50%;
+    transform: translateY(-50%) rotate(90deg);
+    transform-origin: center;
+    font-family: var(--sans);
+    font-size: 7px;
+    letter-spacing: 0.7em;
+    text-transform: uppercase;
+    color: var(--stone);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Grain overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 200;
+    mix-blend-mode: multiply;
+  }
+
+  /* Lightbox */
+  #lightbox {
+    position: fixed; inset: 0;
+    background: rgba(26,23,20,0.95);
+    z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s, visibility 0.4s;
+    cursor: none;
+  }
+  #lightbox.active { opacity: 1; visibility: visible; }
+  #lightbox img {
+    max-width: 80vw;
+    max-height: 85vh;
+    object-fit: contain;
+    border: 1px solid rgba(184,150,90,0.2);
+    transform: scale(0.95);
+    transition: transform 0.4s;
+  }
+  #lightbox.active img { transform: scale(1); }
+  .lightbox-close {
+    position: absolute; top: 32px; right: 40px;
+    font-family: var(--sans);
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--stone-light);
+    cursor: none;
+    transition: color 0.3s;
+  }
+  .lightbox-close:hover { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-brand">NAVA PRESS</div>
+  <div class="loader-sub">The Art of Printing</div>
+  <div class="loader-bar-track"><div class="loader-bar" id="loaderBar"></div></div>
+  <div class="loader-pct" id="loaderPct">0%</div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox">
+  <div class="lightbox-close" id="lbClose">Close ✕</div>
+  <img id="lbImg" src="" alt="">
+</div>
+
+<!-- Navigation -->
+<nav>
+  <a href="#" class="nav-logo" onclick="goToPanel(0); return false;">
+    Nava Press
+    <span>The Art of Printing</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="goToPanel(0); return false;">01. Home</a></li>
+    <li><a href="#" onclick="goToPanel(2); return false;">02. Sustainability</a></li>
+    <li><a href="#" onclick="goToPanel(3); return false;">03. Prestige</a></li>
+    <li><a href="#" onclick="goToPanel(4); return false;">04. Heritage</a></li>
+    <li><a href="#" onclick="goToPanel(5); return false;">05. Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <span class="nav-lang">EN · IT · FR</span>
+  </div>
+</nav>
+
+<!-- Scroll Hint -->
+<div class="scroll-hint" id="scrollHint">
+  <span>Scroll</span>
+  <div class="scroll-hint-arrow"></div>
+</div>
+
+<!-- Scroll Progress Dots -->
+<div class="scroll-progress">
+  <div class="scroll-dot active" onclick="goToPanel(0)"></div>
+  <div class="scroll-dot" onclick="goToPanel(1)"></div>
+  <div class="scroll-dot" onclick="goToPanel(2)"></div>
+  <div class="scroll-dot" onclick="goToPanel(3)"></div>
+  <div class="scroll-dot" onclick="goToPanel(4)"></div>
+  <div class="scroll-dot" onclick="goToPanel(5)"></div>
+</div>
+
+<!-- Main Horizontal Scroll Wrapper -->
+<div id="scroll-wrapper">
+  <div id="horizontal-track">
+
+    <!-- ① HERO -->
+    <section class="panel" id="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-num">01</div>
+      <div class="hero-content">
+        <div class="hero-eyebrow">Milano · Est. 1921</div>
+        <h1 class="hero-title">The Art of<br><em>Printing</em></h1>
+        <p class="hero-subtitle">Luxury printing & packaging<br>for the world's most<br>prestigious brands</p>
+        <div class="hero-line"></div>
+        <a class="hero-cta" href="#" onclick="goToPanel(1); return false;">Discover the Collection</a>
+      </div>
+      <div class="section-vertical-label" style="color:rgba(245,240,232,0.3)">Portfolio — 2024</div>
+    </section>
+
+    <!-- ② PORTFOLIO STRIP -->
+    <section class="panel" id="portfolio-strip">
+      <div class="strip-inner">
+        <div class="strip-item" onclick="openLightbox(this.querySelector('img').src)">
+          <img src="https://images.prismic.io/nava/ZfBnO0mNsf2sHhjO_champagne-magnus-opus.jpg?auto=format,compress" alt="Magnus Opus Champagne">
+          <div class="strip-item-info">
+            <div class="strip-item-brand">Packaging</div>
+            <div class="strip-item-title">Magnus Opus</div>
+            <div class="strip-item-tags">
+              <span class="tag">FSC® Certified</span>
+              <span class="tag">Natural Cork</span>
+            </div>
+          </div>
+        </div>
+        <div class="strip-item" onclick="openLightbox(this.querySelector('img').src)">
+          <img src="https://images.prismic.io/nava/ZfBnoUmNsf2sHhje_prada.jpg?auto=format,compress" alt="Prada">
+          <div class="strip-item-info">
+            <div class="strip-item-brand">Wearable</div>
+            <div class="strip-item-title">Prada</div>
+            <div class="strip-item-tags">
+              <span class="tag">Stone Paper</span>
+              <span class="tag">Low Impact</span>
+            </div>
+          </div>
+        </div>
+        <div class="strip-item" onclick="openLightbox(this.querySelector('img').src)">
+          <img src="https://images.prismic.io/nava/ZfBmbEmNsf2sHhi5_cabana.jpg?auto=format,compress" alt="Cabana Magazine">
+          <div class="strip-item-info">
+            <div class="strip-item-brand">Editorial</div>
+            <div class="strip-item-title">Cabana Magazine</div>
+            <div class="strip-item-tags">
+              <span class="tag">FSC® Paper</span>
+              <span class="tag">Fabric Cover</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ SUSTAINABILITY -->
+    <section class="panel" id="sustainability">
+      <div class="sustain-left">
+        <div class="section-tag reveal">Sustainability</div>
+        <h2 class="section-title-lg reveal reveal-delay-1">The Poetry of<br><em>Sustainability</em></h2>
+        <p class="section-body reveal reveal-delay-2">We develop prestigious yet sustainable printed projects — protecting beauty, detail, and artisanal savoir-faire while pioneering eco-friendly materials and techniques that honour our planet.</p>
+        <a href="#" class="section-link reveal reveal-delay-3">Our Commitment</a>
+        <div class="section-vertical-label">Eco · FSC® · PEFC · 2024</div>
+      </div>
+      <div class="sustain-right">
+        <div class="sustain-card reveal">
+          <div class="sustain-card-img">
+            <img src="https://images.prismic.io/nava/ZfF_v0mNsf2sHikT_carta.jpg?auto=format,compress" alt="Paper">
+          </div>
+          <div class="sustain-card-content">
+            <span class="sustain-card-label">Sustainability</span>
+            <div class="sustain-card-name">Paper</div>
+            <div class="sustain-card-desc">FSC® & PEFC certified, recycled or recyclable. Every sheet a commitment to responsible forestry and circular economy.</div>
+          </div>
+        </div>
+        <div class="sustain-card reveal reveal-delay-1">
+          <div class="sustain-card-img">
+            <img src="https://images.prismic.io/nava/45632d95-8cac-42a1-9576-47fc3cc7bccf_lamination.jpg?auto=format,compress" alt="Finishes">
+          </div>
+          <div class="sustain-card-content">
+            <span class="sustain-card-label">Sustainability</span>
+            <div class="sustain-card-name">Finishes</div>
+            <div class="sustain-card-desc">Avant-garde finishing techniques — innovative, low environmental impact, without compromising on luxury aesthetics.</div>
+          </div>
+        </div>
+        <div class="sustain-card reveal reveal-delay-2">
+          <div class="sustain-card-img">
+            <img src="https://images.prismic.io/nava/ZfF_4kmNsf2sHikU_inchiostri.jpg?auto=format,compress" alt="Inks">
+          </div>
+          <div class="sustain-card-content">
+            <span class="sustain-card-label">Sustainability</span>
+            <div class="sustain-card-name">Inks</div>
+            <div class="sustain-card-desc">Vegetable-based, non-toxic inks preferred at every stage. Better performance, richer colour, lighter footprint.</div>
+          </div>
+        </div>
+        <div class="sustain-card reveal reveal-delay-3">
+          <div class="sustain-card-img">
+            <img src="https://images.prismic.io/nava/ZfF_XkmNsf2sHikN_rilegatura.jpg?auto=format,compress" alt="Bindings">
+          </div>
+          <div class="sustain-card-content">
+            <span class="sustain-card-label">Sustainability</span>
+            <div class="sustain-card-name">Bindings</div>
+            <div class="sustain-card-desc">Silk or cotton thread binding, ecological adhesives, upcycled noble materials — durability meets conscience.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ CRAFTSMANSHIP -->
+    <section class="panel" id="craftsmanship">
+      <div class="craft-deco">Prestige</div>
+      <div class="craft-intro">
+        <div class="section-tag reveal">Craftsmanship</div>
+        <h2 class="section-title-lg reveal reveal-delay-1">The Art of Producing<br><em>Prestige</em></h2>
+        <p class="section-body reveal reveal-delay-2">Our ability to design and produce unique, exclusive printing and packaging merges traditional craftsmanship with replicable excellence for luxury brands worldwide — from fashion to fine spirits.</p>
+        <a href="#" class="section-link reveal reveal-delay-3">View Portfolio</a>
+      </div>
+      <div class="craft-gallery">
+        <div class="craft-img-wrap" onclick="openLightbox(this.querySelector('img').src)">
+          <img src="https://images.prismic.io/nava/ZfBnAkmNsf2sHhjC_dior.jpg?auto=format,compress" alt="Dior Rouge Premier">
+          <div class="craft-img-label">Rouge Premier Dior</div>
+        </div>
+        <div class="craft-img-wrap" onclick="openLightbox(this.querySelector('img').src)">
+          <img src="https://images.prismic.io/nava/65df08e39c42d04f7d968c3b_Disquared-cover-min.jpg?auto=format,compress" alt="Dsquared2">
+          <div class="craft-img-label">Dsquared2</div>
+        </div>
+        <div class="craft-img-wrap" onclick="openLightbox(this.querySelector('img').src)">
+          <img src="https://images.prismic.io/nava/ZfBnykmNsf2sHhjk_lamborghini.jpg?auto=format,compress" alt="Lamborghini">
+          <div class="craft-img-label">Beyond Lamborghini</div>
+        </div>
+        <div class="craft-img-wrap" onclick="openLightbox(this.querySelector('img').src)">
+          <img src="https://images.prismic.io/nava/ZfBnoUmNsf2sHhje_prada.jpg?auto=format,compress" alt="Prada">
+          <div class="craft-img-label">Wearable Prada</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑤ HISTORY -->
+    <section class="panel" id="history">
+      <div class="history-bg"></div>
+      <div class="history-content">
+        <div class="section-tag reveal">Heritage</div>
+        <div class="history-year reveal reveal-delay-1">1921</div>
+        <h2 class="history-headline reveal reveal-delay-2">A Century of Excellence</h2>
+        <p class="history-body reveal reveal-delay-3">Transforming ideas into prestigious objects has been our passion for over a century. Our brand reputation thrives on creativity, meticulous detail, and timeless quality — born in Milan, known worldwide.</p>
+        <div class="timeline reveal reveal-delay-4">
+          <div class="timeline-item">
+            <span class="timeline-date">1921</span>
+            <span class="timeline-text">Founded in Milan. A small artisan press with an extraordinary vision for luxury.</span>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-date">1960s</span>
+            <span class="timeline-text">Partnership with Italy's first fashion houses. Printing becomes high art.</span>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-date">1990s</span>
+            <span class="timeline-text">Global expansion. Offices open in New York, Paris, Shanghai, Geneva.</span>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-date">Today</span>
+            <span class="timeline-text">A century of savoir-faire — now pioneering sustainable luxury printing.</span>
+          </div>
+        </div>
+      </div>
+      <div class="history-img-col">
+        <img src="https://images.prismic.io/nava/ZfBnAkmNsf2sHhjC_dior.jpg?auto=format,compress" alt="Heritage">
+        <img src="https://images.prismic.io/nava/ZfBmbEmNsf2sHhi5_cabana.jpg?auto=format,compress" alt="History">
+      </div>
+    </section>
+
+    <!-- ⑥ CONTACT -->
+    <section class="panel" id="contact">
+      <div class="contact-inner">
+        <div class="contact-left">
+          <div class="section-tag reveal">Contact</div>
+          <h2 class="section-title-lg reveal reveal-delay-1" style="margin-bottom:36px">Begin Your<br><em>Project</em></h2>
+          <div class="form-group reveal reveal-delay-2">
+            <label>Full Name</label>
+            <input type="text" placeholder="Your name">
+          </div>
+          <div class="form-group reveal reveal-delay-3">
+            <label>Email Address</label>
+            <input type="email" placeholder="your@email.com">
+          </div>
+          <div class="form-group reveal">
+            <label>Message</label>
+            <textarea placeholder="Describe your project..."></textarea>
+          </div>
+          <div class="form-check reveal reveal-delay-1">
+            <input type="checkbox" id="privacy">
+            <label for="privacy">I accept the <a href="#">Privacy Policy</a> and consent to being contacted by Nava Press regarding my enquiry.</label>
+          </div>
+          <button class="btn-submit reveal reveal-delay-2">
+            <span>Send Enquiry</span>
+          </button>
+        </div>
+        <div class="contact-right">
+          <div class="offices-title">International Offices</div>
+          <div class="offices-grid">
+            <div class="office-item reveal">
+              <div class="office-city">Milano</div>
+              <div class="office-info">
+                <a href="tel:+3902252991">T +39 02 252 991</a><br>
+                <a href="mailto:milano@navapress.com">milano@navapress.com</a>
+              </div>
+            </div>
+            <div class="office-item reveal reveal-delay-1">
+              <div class="office-city">New York</div>
+              <div class="office-info">
+                <a href="tel:+16464150444">T +1 646 415 0444</a><br>
+                <a href="mailto:newyork@navapress.com">newyork@navapress.com</a>
+              </div>
+            </div>
+            <div class="office-item reveal reveal-delay-2">
+              <div class="office-city">Los Angeles</div>
+              <div class="office-info">
+                <a href="tel:+14247684716">T +1 424 768 4716</a><br>
+                <a href="mailto:losangeles@navapress.com">losangeles@navapress.com</a>
+              </div>
+            </div>
+            <div class="office-item reveal reveal-delay-3">
+              <div class="office-city">Shanghai</div>
+              <div class="office-info">
+                <a href="tel:+862153099277">T +86 215 309 9277</a><br>
+                <a href="mailto:shanghai@navapress.com">shanghai@navapress.com</a>
+              </div>
+            </div>
+            <div class="office-item reveal reveal-delay-4">
+              <div class="office-city">Paris</div>
+              <div class="office-info">
+                <a href="tel:+33645403468">T +33 645 403 468</a><br>
+                <a href="mailto:paris@navapress.com">paris@navapress.com</a>
+              </div>
+            </div>
+            <div class="office-item reveal">
+              <div class="office-city">Genève</div>
+              <div class="office-info">
+                <a href="tel:+41763650680">M +41 76 365 06 80</a><br>
+                <a href="mailto:geneve@navapress.com">geneve@navapress.com</a>
+              </div>
+            </div>
+          </div>
+          <div class="contact-brand-footer reveal">
+            <div class="footer-brand">Nava Press</div>
+            <div class="footer-tagline">The Art of Printing · Since 1921</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /horizontal-track -->
+</div><!-- /scroll-wrapper -->
+
+<script>
+  // ── Loader ──────────────────────────────────────────
+  const loaderBar = document.getElementById('loaderBar');
+  const loaderPct = document.getElementById('loaderPct');
+  const loader    = document.getElementById('loader');
+  const wrapper   = document.getElementById('scroll-wrapper');
+
+  let pct = 0;
+  const tick = setInterval(() => {
+    pct += Math.random() * 15 + 5;
+    if (pct >= 100) { pct = 100; clearInterval(tick); }
+    loaderBar.style.width = pct + '%';
+    loaderPct.textContent = Math.round(pct) + '%';
+    if (pct === 100) {
+      setTimeout(() => {
+        loader.classList.add('hidden');
+        wrapper.classList.add('visible');
+        document.getElementById('scrollHint').style.opacity = '1';
+      }, 500);
+    }
+  }, 120);
+
+  // ── Cursor ──────────────────────────────────────────
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top  = my + 'px';
+  });
+
+  (function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    cursorRing.style.left = rx + 'px';
+    cursorRing.style.top  = ry + 'px';
+    requestAnimationFrame(animRing);
+  })();
+
+  document.querySelectorAll('a, button, .strip-item, .sustain-card, .craft-img-wrap, .scroll-dot, .lightbox-close').forEach(el => {
+    el.addEventListener('mouseenter', () => cursorRing.classList.add('expanded'));
+    el.addEventListener('mouseleave', () => cursorRing.classList.remove('expanded'));
+  });
+
+  // ── Horizontal Scroll ───────────────────────────────
+  const track = document.getElementById('horizontal-track');
+  const panels = document.querySelectorAll('.panel');
+  let currentX = 0;
+  let targetX  = 0;
+  let currentPanel = 0;
+
+  // Panel snap positions
+  function getPanelX(index) {
+    let x = 0;
+    for (let i = 0; i < index; i++) {
+      x += panels[i].offsetWidth;
+    }
+    return x;
+  }
+
+  function goToPanel(index) {
+    if (index < 0 || index >= panels.length) return;
+    currentPanel = index;
+    targetX = -getPanelX(index);
+    updateDots();
+    triggerReveal();
+    if (index > 0) document.getElementById('scrollHint').style.opacity = '0';
+    else document.getElementById('scrollHint').style.opacity = '1';
+  }
+
+  function updateDots() {
+    document.querySelectorAll('.scroll-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === currentPanel);
+    });
+  }
+
+  // Smooth animation
+  (function animTrack() {
+    currentX += (targetX - currentX) * 0.1;
+    if (Math.abs(targetX - currentX) < 0.1) currentX = targetX;
+    track.style.transform = `translateX(${currentX}px)`;
+    requestAnimationFrame(animTrack);
+  })();
+
+  // Wheel
+  let wheelTimer;
+  let isScrolling = false;
+  document.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (isScrolling) return;
+    isScrolling = true;
+    if (e.deltaY > 30 || e.deltaX > 30) goToPanel(currentPanel + 1);
+    else if (e.deltaY < -30 || e.deltaX < -30) goToPanel(currentPanel - 1);
+    setTimeout(() => isScrolling = false, 900);
+  }, { passive: false });
+
+  // Touch
+  let touchStartX = 0;
+  let touchStartY = 0;
+  document.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = touchStartX - e.changedTouches[0].clientX;
+    const dy = touchStartY - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      if (dx > 0) goToPanel(currentPanel + 1);
+      else goToPanel(currentPanel - 1);
+    }
+  }, { passive: true });
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goToPanel(currentPanel + 1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goToPanel(currentPanel - 1);
+  });
+
+  // ── Reveal Animations ───────────────────────────────
+  function triggerReveal() {
+    setTimeout(() => {
+      const activePanel = panels[currentPanel];
+      activePanel.querySelectorAll('.reveal').forEach(el => {
+        el.classList.add('in-view');
+      });
+    }, 100);
+  }
+  // Init: trigger for panel 0
+  setTimeout(() => triggerReveal(), 2000);
+
+  // ── Lightbox ────────────────────────────────────────
+  const lightbox = document.getElementById('lightbox');
+  const lbImg    = document.getElementById('lbImg');
+  const lbClose  = document.getElementById('lbClose');
+
+  function openLightbox(src) {
+    lbImg.src = src;
+    lightbox.classList.add('active');
+  }
+  function closeLightbox() { lightbox.classList.remove('active'); }
+
+  lbClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>
